@@ -89,7 +89,7 @@ def main():
             durum = {"dur": False}
 
             def bildir(_y, yazi):
-                if yazi.startswith("Klip 2/"):
+                if yazi.startswith(("Klip 2/", "Saving clip 2/")):
                     durum["dur"] = True
             try:
                 kc.ayir(video, t / "durdur", bildir=bildir, iptal=lambda: durum["dur"])

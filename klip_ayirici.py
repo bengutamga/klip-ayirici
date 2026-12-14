@@ -7,6 +7,7 @@ from tkinter import filedialog, messagebox, ttk
 from tkinterdnd2 import DND_FILES, TkinterDnD
 
 import klip_cekirdek as kc
+from klip_dil import T
 
 VIDEO_UZANTI = {".mp4", ".mov", ".mkv", ".avi", ".webm", ".flv", ".m4v", ".ts"}
 UYGULAMA_KLASORU = Path(sys.executable).parent if getattr(sys, "frozen", False) else Path(__file__).parent
@@ -38,7 +39,7 @@ class Uygulama:
         self.iptal_istendi = False
         self.bekleyen = 0
 
-        kok.title("Klip Ayırıcı")
+        kok.title(T("Klip Ayırıcı", "Clip Splitter"))
         kok.configure(bg=ARKA)
         kok.geometry("560x520")
         kok.minsize(460, 440)
@@ -48,7 +49,8 @@ class Uygulama:
                        bordercolor=KART, lightcolor=VURGU, darkcolor=VURGU)
 
         # bırakma alanı
-        self.alan = tk.Label(kok, text="Videoyu buraya sürükle\n\nya da tıklayıp seç",
+        self.alan = tk.Label(kok, text=T("Videoyu buraya sürükle\n\nya da tıklayıp seç",
+                                     "Drop a video here\n\nor click to choose one"),
                              bg=KART, fg=YAZI, font=("Segoe UI", 15), cursor="hand2",
                              relief="flat", highlightthickness=2, highlightbackground="#3a3d46")
         self.alan.pack(fill="x", padx=18, pady=(18, 10), ipady=46)
@@ -62,25 +64,25 @@ class Uygulama:
         # kayıt yeri
         yer = tk.Frame(kok, bg=ARKA)
         yer.pack(fill="x", padx=18)
-        tk.Label(yer, text="Kayıt yeri:", bg=ARKA, fg=SOLUK, font=("Segoe UI", 10)).pack(side="left")
+        tk.Label(yer, text=T("Kayıt yeri:", "Save to:"), bg=ARKA, fg=SOLUK, font=("Segoe UI", 10)).pack(side="left")
         self.yer_yazi = tk.Label(yer, bg=ARKA, fg=YAZI, font=("Segoe UI", 10), anchor="w")
         self.yer_yazi.pack(side="left", fill="x", expand=True, padx=6)
-        tk.Button(yer, text="Değiştir", command=self.yer_degistir, bg=KART, fg=YAZI, relief="flat",
+        tk.Button(yer, text=T("Değiştir", "Change"), command=self.yer_degistir, bg=KART, fg=YAZI, relief="flat",
                   activebackground="#3a3d46", activeforeground=YAZI, font=("Segoe UI", 9), padx=10).pack(side="right")
         self.yer_goster()
 
         # durum
-        self.durum = tk.Label(kok, text="Hazır", bg=ARKA, fg=SOLUK, font=("Segoe UI", 10), anchor="w")
+        self.durum = tk.Label(kok, text=T("Hazır", "Ready"), bg=ARKA, fg=SOLUK, font=("Segoe UI", 10), anchor="w")
         self.durum.pack(fill="x", padx=18, pady=(16, 4))
         self.cubuk = ttk.Progressbar(kok, style="Mavi.Horizontal.TProgressbar", maximum=100)
         self.cubuk.pack(fill="x", padx=18)
-        self.iptal_dugme = tk.Button(kok, text="Durdur", command=self.iptal, bg=KART, fg=YAZI, relief="flat",
+        self.iptal_dugme = tk.Button(kok, text=T("Durdur", "Stop"), command=self.iptal, bg=KART, fg=YAZI, relief="flat",
                                      activebackground="#3a3d46", activeforeground=YAZI, font=("Segoe UI", 9),
                                      padx=10, state="disabled")
         self.iptal_dugme.pack(anchor="e", padx=18, pady=6)
 
         # bitenler
-        tk.Label(kok, text="Bitenler (çift tıkla: klasörü aç)", bg=ARKA, fg=SOLUK,
+        tk.Label(kok, text=T("Bitenler (çift tıkla: klasörü aç)", "Finished (double-click to open the folder)"), bg=ARKA, fg=SOLUK,
                  font=("Segoe UI", 9), anchor="w").pack(fill="x", padx=18)
         self.liste = tk.Listbox(kok, bg=KART, fg=YAZI, selectbackground=VURGU, relief="flat",
                                 font=("Segoe UI", 10), highlightthickness=0, activestyle="none")
@@ -98,32 +100,32 @@ class Uygulama:
         if self.ayar.get("yer") == "klasor" and self.ayar.get("klasor"):
             self.yer_yazi.config(text=self.ayar["klasor"])
         else:
-            self.yer_yazi.config(text="Videonun yanına (video adıyla klasör)")
+            self.yer_yazi.config(text=T("Videonun yanına (video adıyla klasör)", "Next to the video (in a folder named after it)"))
 
     def yer_degistir(self):
         pencere = tk.Toplevel(self.kok, bg=ARKA)
-        pencere.title("Kayıt yeri")
+        pencere.title(T("Kayıt yeri", "Save location"))
         pencere.transient(self.kok)
         pencere.resizable(False, False)
         self.kok.update_idletasks()
         pencere.geometry(f"+{self.kok.winfo_rootx() + 120}+{self.kok.winfo_rooty() + 120}")
         pencere.grab_set()
-        tk.Label(pencere, text="Klipler nereye kaydedilsin?", bg=ARKA, fg=YAZI,
+        tk.Label(pencere, text=T("Klipler nereye kaydedilsin?", "Where should the clips be saved?"), bg=ARKA, fg=YAZI,
                  font=("Segoe UI", 11)).pack(padx=20, pady=(16, 10))
 
         def yanina():
             self.ayar["yer"] = "yanina"; ayar_yaz(self.ayar); self.yer_goster(); pencere.destroy()
 
         def klasore():
-            k = filedialog.askdirectory(parent=pencere, title="Kliplerin kaydedileceği klasör")
+            k = filedialog.askdirectory(parent=pencere, title=T("Kliplerin kaydedileceği klasör", "Folder to save the clips in"))
             if k:
                 self.ayar.update(yer="klasor", klasor=k); ayar_yaz(self.ayar); self.yer_goster()
                 pencere.destroy()
 
-        for metin, fn in (("Videonun yanına", yanina), ("Bir klasör seç…", klasore)):
+        for metin, fn in ((T("Videonun yanına", "Next to the video"), yanina), (T("Bir klasör seç…", "Choose a folder…"), klasore)):
             tk.Button(pencere, text=metin, command=fn, bg=KART, fg=YAZI, relief="flat", width=24,
                       activebackground=VURGU, activeforeground=YAZI, font=("Segoe UI", 10)).pack(padx=20, pady=4)
-        tk.Label(pencere, text="Her video için kendi adıyla bir klasör açılır.", bg=ARKA, fg=SOLUK,
+        tk.Label(pencere, text=T("Her video için kendi adıyla bir klasör açılır.", "Each video gets its own folder, named after it."), bg=ARKA, fg=SOLUK,
                  font=("Segoe UI", 9)).pack(padx=20, pady=(8, 16))
 
     def hedef_kok(self, video):
@@ -133,9 +135,9 @@ class Uygulama:
 
     # ---------------------------------------------------------- dosya alma
     def dosya_sec(self):
-        for d in filedialog.askopenfilenames(title="Video seç",
-                                             filetypes=[("Video", " ".join("*" + u for u in VIDEO_UZANTI)),
-                                                        ("Hepsi", "*.*")]):
+        for d in filedialog.askopenfilenames(title=T("Video seç", "Choose a video"),
+                                             filetypes=[(T("Video", "Video"), " ".join("*" + u for u in VIDEO_UZANTI)),
+                                                        (T("Hepsi", "All files"), "*.*")]):
             self.ekle(d)
 
     def birakildi(self, olay):
@@ -152,7 +154,7 @@ class Uygulama:
                     self.ekle(alt)
             return
         if p.suffix.lower() not in VIDEO_UZANTI or not p.exists():
-            self.durum.config(text=f"Video değil, atlandı: {p.name}")
+            self.durum.config(text=T(f"Video değil, atlandı: {p.name}", f"Not a video, skipped: {p.name}"))
             return
         self.bekleyen += 1
         self.is_kuyrugu.put(p)
@@ -160,14 +162,16 @@ class Uygulama:
 
     def durum_bekleyen(self):
         if self.bekleyen > 1:
-            self.alan.config(text=f"Videoyu buraya sürükle\n\nsırada {self.bekleyen} video")
+            self.alan.config(text=T(f"Videoyu buraya sürükle\n\nsırada {self.bekleyen} video",
+                                     f"Drop a video here\n\n{self.bekleyen} videos in the queue"))
         else:
-            self.alan.config(text="Videoyu buraya sürükle\n\nya da tıklayıp seç")
+            self.alan.config(text=T("Videoyu buraya sürükle\n\nya da tıklayıp seç",
+                                    "Drop a video here\n\nor click to choose one"))
 
     # ---------------------------------------------------------- iş
     def iptal(self):
         self.iptal_istendi = True
-        self.durum.config(text="Durduruluyor…")
+        self.durum.config(text=T("Durduruluyor…", "Stopping…"))
 
     def isci(self):
         while True:
@@ -181,14 +185,15 @@ class Uygulama:
                 if shutil.disk_usage(hedef).free < gerekli:
                     self.olaylar.put(("yer_sor",))
                     raise RuntimeError(
-                        f"{hedef.drive or hedef} diskinde yer yok. \"Değiştir\" ile başka bir klasör seç.")
+                        T(f"{hedef.drive or hedef} diskinde yer yok. \"Değiştir\" ile başka bir klasör seç.",
+                          f"Not enough free space on {hedef.drive or hedef}. Use \"Change\" to pick another folder."))
                 klasor, sayi = kc.ayir(
                     video, hedef,
                     bildir=lambda y, t: self.olaylar.put(("ilerle", y, t)),
                     iptal=lambda: self.iptal_istendi)
                 self.olaylar.put(("bitti", video.name, klasor, sayi))
             except kc.Iptal:
-                self.olaylar.put(("hata", video.name, "Durduruldu"))
+                self.olaylar.put(("hata", video.name, T("Durduruldu", "Stopped")))
             except Exception as ex:
                 kayit = UYGULAMA_KLASORU / "hata-kaydi.txt"
                 try:
@@ -216,15 +221,15 @@ class Uygulama:
                     self.durum_bekleyen()
                     if o[0] == "bitti":
                         _, ad, klasor, sayi = o
-                        self.liste.insert(0, f"✔  {sayi} klip  ·  {ad}")
+                        self.liste.insert(0, T(f"✔  {sayi} klip  ·  {ad}", f"✔  {sayi} clips  ·  {ad}"))
                         self.klasorler.insert(0, klasor)
-                        self.durum.config(text=f"Bitti: {sayi} klip → {klasor}")
+                        self.durum.config(text=T(f"Bitti: {sayi} klip → {klasor}", f"Done: {sayi} clips → {klasor}"))
                         self.cubuk["value"] = 100
                     else:
                         _, ad, mesaj = o
                         self.liste.insert(0, f"✖  {ad}  ·  {mesaj[:120]}")
                         self.klasorler.insert(0, None)
-                        self.durum.config(text=f"Olmadı: {mesaj[:150]}")
+                        self.durum.config(text=T(f"Olmadı: {mesaj[:150]}", f"Failed: {mesaj[:150]}"))
                         self.cubuk["value"] = 0
                     if self.bekleyen == 0:
                         self.iptal_dugme.config(state="disabled")

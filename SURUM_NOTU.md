@@ -1,10 +1,9 @@
-İlk sürüm.
+**English interface.** The app now opens in English, or in Turkish if Windows is set to Turkish. The README is in English too (Turkish: `README.tr.md`). Clip detection is unchanged.
 
-- Videoyu pencereye ya da `KlipAyirici.exe` simgesinin üstüne bırak; video adıyla bir klasör açılır, klipler `klip-001.mp4` … diye kaydedilir.
-- Silecek ve far parlaması gibi anlık değişimler klibi bölmez; baştaki ve sondaki kısa logo atılır.
-- Anahtar karede kesilen klipler kalite kaybı olmadan kopyalanır.
-- Diskte yer yoksa kayıt yeri sorulur.
+- Drop a video on the window or on the `KlipAyirici.exe` icon; clips are saved as `klip-001.mp4` … in a folder named after the video.
+- Wipers and headlight flashes do not split a clip; short intro and outro logos are dropped.
+- Clips cut at a keyframe are copied without quality loss.
 
-**Kurulum:** `KlipAyirici-windows.zip`'i indir, bir klasöre çıkar, `KlipAyirici.exe`'yi aç. Windows "Bilgisayarınız korundu" derse: Ek bilgi → Yine de çalıştır.
+**Install:** download `KlipAyirici-windows.zip`, extract it, open `KlipAyirici.exe`. If Windows says "Windows protected your PC": More info → Run anyway.
 
-English: first release. Drop a compilation video on the window; it is split into clips saved in a folder named after the video. Download the zip, extract, run `KlipAyirici.exe`.
+**Türkçe:** Arayüz artık Windows dili Türkçeyse Türkçe, değilse İngilizce açılır; README İngilizce oldu (Türkçesi `README.tr.md`). Klip bulma değişmedi. Kurulum: zip'i indir, çıkar, `KlipAyirici.exe`'yi aç. Windows "Bilgisayarınız korundu" derse: Ek bilgi → Yine de çalıştır.

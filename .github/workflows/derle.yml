@@ -48,6 +48,9 @@ jobs:
           Copy-Item "$kok\LICENSE.txt" ffmpeg\ -ErrorAction SilentlyContinue
           .\ffmpeg\ffmpeg.exe -hide_banner -version | Select-Object -First 1
 
+      - name: Dil testi
+        run: python tests/test_dil.py
+
       - name: Çekirdek testi (sahte derleme videosu)
         run: python tests/test_cekirdek.py
 
@@ -69,7 +72,7 @@ jobs:
         shell: pwsh
         run: |
           Copy-Item -Recurse ffmpeg dist\KlipAyirici\ffmpeg
-          Copy-Item LICENSE, README.md dist\KlipAyirici\
+          Copy-Item LICENSE, README.md, README.tr.md dist\KlipAyirici\
           python tests/test_cekirdek.py dist\KlipAyirici\KlipAyirici.exe
           if ($LASTEXITCODE -ne 0) { exit 1 }
 

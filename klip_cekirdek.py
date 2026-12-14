@@ -4,6 +4,8 @@ from pathlib import Path
 
 import numpy as np
 
+from klip_dil import T
+
 KF = 10            # benzerlik icin saniyede kare
 GEN, YUK = 64, 36  # kucuk kare boyutu
 GIZLI = 0x08000000 if os.name == "nt" else 0  # CREATE_NO_WINDOW
@@ -119,7 +121,7 @@ def ayir(kaynak, hedef_kok, bildir=lambda yuzde, yazi: None, iptal=lambda: False
     kaynak = Path(kaynak)
     toplam = sure(kaynak)
 
-    bildir(0, "Sahne geçişleri aranıyor…")
+    bildir(0, T("Sahne geçişleri aranıyor…", "Looking for scene changes…"))
     video = open_video(str(kaynak), backend="pyav")
     sm = SceneManager()
     sm.add_detector(AdaptiveDetector())
@@ -133,7 +135,7 @@ def ayir(kaynak, hedef_kok, bildir=lambda yuzde, yazi: None, iptal=lambda: False
             if iptal():
                 sm.stop()
             try:
-                bildir(55 * video.frame_number / kare_sayisi, "Sahne geçişleri aranıyor…")
+                bildir(55 * video.frame_number / kare_sayisi, T("Sahne geçişleri aranıyor…", "Looking for scene changes…"))
             except Exception:
                 pass
     threading.Thread(target=izle, daemon=True).start()
@@ -145,7 +147,7 @@ def ayir(kaynak, hedef_kok, bildir=lambda yuzde, yazi: None, iptal=lambda: False
         raise Iptal()
     kesimler = [a.seconds for a, _ in sm.get_scene_list()][1:]
 
-    bildir(57, "Yanlış kesimler ayıklanıyor…")
+    bildir(57, T("Yanlış kesimler ayıklanıyor…", "Removing false cuts…"))
     kk, fps = kucuk_kareler(kaynak)
     kesimler = [t for t in kesimler if benzerlik(kk, fps, t) < BIRLESTIR_ESIK]
 
@@ -186,7 +188,7 @@ def ayir(kaynak, hedef_kok, bildir=lambda yuzde, yazi: None, iptal=lambda: False
         for i, (b, e) in enumerate(temiz, 1):
             if iptal():
                 raise Iptal()
-            bildir(60 + 40 * (i - 1) / len(temiz), f"Klip {i}/{len(temiz)} kaydediliyor…")
+            bildir(60 + 40 * (i - 1) / len(temiz), T(f"Klip {i}/{len(temiz)} kaydediliyor…", f"Saving clip {i}/{len(temiz)}…"))
             kopya = b == 0.0 or round(b, 3) in kare_kumesi
             if kopya:
                 # Kopya kesim anahtar kareden baslar. "6.033" gibi yuvarlanmis deger 6.0333.. anahtar
@@ -207,10 +209,10 @@ def ayir(kaynak, hedef_kok, bildir=lambda yuzde, yazi: None, iptal=lambda: False
             komut += ["-movflags", "+faststart", str(klasor / f"klip-{i:03d}.mp4")]
             r = calistir(komut)
             if r.returncode != 0:
-                raise RuntimeError(r.stderr.strip()[-300:] or "ffmpeg hatası")
+                raise RuntimeError(r.stderr.strip()[-300:] or T("ffmpeg hatası", "ffmpeg error"))
     except BaseException:
         # durdurulan / hata veren iste yarim klasor kalmasin
         shutil.rmtree(klasor, ignore_errors=True)
         raise
-    bildir(100, "Bitti")
+    bildir(100, T("Bitti", "Done"))
     return klasor, len(temiz)
