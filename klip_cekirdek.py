@@ -182,30 +182,35 @@ def ayir(kaynak, hedef_kok, bildir=lambda yuzde, yazi: None, iptal=lambda: False
 
     kare_kumesi = set(round(k, 3) for k in kareler)
     kh, gecikme = video_bilgisi(kaynak)
-    for i, (b, e) in enumerate(temiz, 1):
-        if iptal():
-            raise Iptal()
-        bildir(60 + 40 * (i - 1) / len(temiz), f"Klip {i}/{len(temiz)} kaydediliyor…")
-        kopya = b == 0.0 or round(b, 3) in kare_kumesi
-        if kopya:
-            # Kopya kesim anahtar kareden baslar. "6.033" gibi yuvarlanmis deger 6.0333.. anahtar
-            # karesinin ONUNDE kalir ve ffmpeg bir onceki anahtar kareden baslardi (klipler
-            # birbirine tasiyordu). Baslangici anahtar karenin biraz arkasina, sonu sonraki
-            # anahtar karenin biraz onune yaz. Kopyada ffmpeg cozme sirasina gore durur; B-kareleri
-            # yuzunden sonraki klibin ilk 'gecikme' karesi de girerdi, o kadar erken bitir.
-            ss = b + 0.002 if b > 0 else 0.0
-            t = e - b - 0.006 - (gecikme / kh if e < toplam - 0.05 else 0)
-        else:
-            ss, t = b, e - b
-        komut = [arac("ffmpeg"), "-v", "error", "-y", "-ss", f"{ss:.3f}", "-i", str(kaynak),
-                 "-t", f"{t:.3f}", "-map", "0:v:0", "-map", "0:a?"]
-        if kopya:
-            komut += ["-c", "copy", "-avoid_negative_ts", "make_zero"]
-        else:
-            komut += ["-c:v", "libx264", "-crf", "20", "-preset", "veryfast", "-c:a", "aac", "-b:a", "128k"]
-        komut += ["-movflags", "+faststart", str(klasor / f"klip-{i:03d}.mp4")]
-        r = calistir(komut)
-        if r.returncode != 0:
-            raise RuntimeError(r.stderr.strip()[-300:] or "ffmpeg hatası")
+    try:
+        for i, (b, e) in enumerate(temiz, 1):
+            if iptal():
+                raise Iptal()
+            bildir(60 + 40 * (i - 1) / len(temiz), f"Klip {i}/{len(temiz)} kaydediliyor…")
+            kopya = b == 0.0 or round(b, 3) in kare_kumesi
+            if kopya:
+                # Kopya kesim anahtar kareden baslar. "6.033" gibi yuvarlanmis deger 6.0333.. anahtar
+                # karesinin ONUNDE kalir ve ffmpeg bir onceki anahtar kareden baslardi (klipler
+                # birbirine tasiyordu). Baslangici anahtar karenin biraz arkasina, sonu sonraki
+                # anahtar karenin biraz onune yaz. Kopyada ffmpeg cozme sirasina gore durur; B-kareleri
+                # yuzunden sonraki klibin ilk 'gecikme' karesi de girerdi, o kadar erken bitir.
+                ss = b + 0.002 if b > 0 else 0.0
+                t = e - b - 0.006 - (gecikme / kh if e < toplam - 0.05 else 0)
+            else:
+                ss, t = b, e - b
+            komut = [arac("ffmpeg"), "-v", "error", "-y", "-ss", f"{ss:.3f}", "-i", str(kaynak),
+                     "-t", f"{t:.3f}", "-map", "0:v:0", "-map", "0:a?"]
+            if kopya:
+                komut += ["-c", "copy", "-avoid_negative_ts", "make_zero"]
+            else:
+                komut += ["-c:v", "libx264", "-crf", "20", "-preset", "veryfast", "-c:a", "aac", "-b:a", "128k"]
+            komut += ["-movflags", "+faststart", str(klasor / f"klip-{i:03d}.mp4")]
+            r = calistir(komut)
+            if r.returncode != 0:
+                raise RuntimeError(r.stderr.strip()[-300:] or "ffmpeg hatası")
+    except BaseException:
+        # durdurulan / hata veren iste yarim klasor kalmasin
+        shutil.rmtree(klasor, ignore_errors=True)
+        raise
     bildir(100, "Bitti")
     return klasor, len(temiz)

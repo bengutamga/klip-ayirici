@@ -85,6 +85,20 @@ def main():
             assert metin.startswith("OK"), metin
             klasor = Path(metin.split("|", 1)[1].strip())
         else:
+            # Durdur: kesim sirasinda durdurulan is yarim klasor birakmamali (2026-12-14)
+            durum = {"dur": False}
+
+            def bildir(_y, yazi):
+                if yazi.startswith("Klip 2/"):
+                    durum["dur"] = True
+            try:
+                kc.ayir(video, t / "durdur", bildir=bildir, iptal=lambda: durum["dur"])
+                raise AssertionError("durdurma calismadi")
+            except kc.Iptal:
+                pass
+            kalan = list((t / "durdur").glob("*/klip-*.mp4"))
+            assert not kalan, f"durdurulan isten dosya kaldi: {kalan}"
+            print("durdurma: yarim klasor kalmadi")
             klasor, n = kc.ayir(video, hedef)
         assert klasor.name.startswith("2022交通事故合集"), klasor
         denetle(klasor)
