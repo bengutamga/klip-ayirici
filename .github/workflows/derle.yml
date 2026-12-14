@@ -31,9 +31,16 @@ jobs:
 
       - name: ffmpeg indir (programla birlikte verilir)
         shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          $u = "https://github.com/BtbN/FFmpeg-Builds/releases/download/latest/ffmpeg-n7.1-latest-win64-gpl-shared-7.1.zip"
-          Invoke-WebRequest $u -OutFile ff.zip
+          # Dosya adı sürümle değişiyor (n7.1 -> n8.1 ...): en yeni kararlı gpl-shared'i seç
+          $ad = gh api repos/BtbN/FFmpeg-Builds/releases/latest --jq '.assets[].name' |
+            Where-Object { $_ -match '^ffmpeg-n[\d.]+-latest-win64-gpl-shared-[\d.]+\.zip$' } |
+            Sort-Object { [version]($_ -replace '^ffmpeg-n([\d.]+)-.*$', '$1') } | Select-Object -Last 1
+          if (-not $ad) { throw "BtbN'de ffmpeg dosyası bulunamadı" }
+          Write-Host "ffmpeg: $ad"
+          Invoke-WebRequest "https://github.com/BtbN/FFmpeg-Builds/releases/download/latest/$ad" -OutFile ff.zip
           Expand-Archive ff.zip ff
           $kok = (Get-ChildItem ff -Directory | Select-Object -First 1).FullName
           New-Item -ItemType Directory ffmpeg | Out-Null
