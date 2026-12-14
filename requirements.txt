@@ -1,0 +1,5 @@
+scenedetect==0.7.4
+opencv-python-headless>=4.8
+av>=14
+numpy>=1.24
+tkinterdnd2==0.7.0

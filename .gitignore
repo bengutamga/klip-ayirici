@@ -1,0 +1,9 @@
+dist/
+build/
+deneme/
+ffmpeg/
+*.spec
+__pycache__/
+ayarlar.json
+hata-kaydi.txt
+NOTLAR.md

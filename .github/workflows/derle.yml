@@ -1,0 +1,86 @@
+name: Derle, dene, yayınla
+
+on:
+  push:
+    branches: ["**"]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    env:
+      PYTHONIOENCODING: utf-8
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Bağımlılıkları kur
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt "pyinstaller>=6.10"
+
+      - name: ffmpeg indir (programla birlikte verilir)
+        shell: pwsh
+        run: |
+          $u = "https://github.com/BtbN/FFmpeg-Builds/releases/download/latest/ffmpeg-n7.1-latest-win64-gpl-shared-7.1.zip"
+          Invoke-WebRequest $u -OutFile ff.zip
+          Expand-Archive ff.zip ff
+          $kok = (Get-ChildItem ff -Directory | Select-Object -First 1).FullName
+          New-Item -ItemType Directory ffmpeg | Out-Null
+          Copy-Item "$kok\bin\*" ffmpeg\
+          Copy-Item "$kok\LICENSE.txt" ffmpeg\ -ErrorAction SilentlyContinue
+          .\ffmpeg\ffmpeg.exe -hide_banner -version | Select-Object -First 1
+
+      - name: Çekirdek testi (sahte derleme videosu)
+        run: python tests/test_cekirdek.py
+
+      - name: EXE derle
+        run: >
+          pyinstaller --noconfirm --clean --windowed
+          --name KlipAyirici
+          --icon simge.ico
+          --add-data "simge.ico;."
+          --collect-all tkinterdnd2
+          --collect-all scenedetect
+          --collect-submodules av
+          --exclude-module onnxruntime
+          --exclude-module PIL
+          --exclude-module matplotlib
+          klip_ayirici.py
+
+      - name: EXE'yi dene (pencere açmadan aynı sahte video)
+        shell: pwsh
+        run: |
+          Copy-Item -Recurse ffmpeg dist\KlipAyirici\ffmpeg
+          Copy-Item LICENSE, README.md dist\KlipAyirici\
+          python tests/test_cekirdek.py dist\KlipAyirici\KlipAyirici.exe
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+
+      - name: Paketle
+        shell: pwsh
+        run: |
+          Compress-Archive -Path dist\KlipAyirici -DestinationPath KlipAyirici-windows.zip
+          "{0:N1} MB" -f ((Get-Item KlipAyirici-windows.zip).Length / 1MB)
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: KlipAyirici-windows
+          path: KlipAyirici-windows.zip
+
+      - name: Yayın (yalnız v* etiketinde)
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: pwsh
+        run: |
+          gh release create "${{ github.ref_name }}" KlipAyirici-windows.zip --title "Klip Ayırıcı ${{ github.ref_name }}" --notes-file SURUM_NOTU.md
