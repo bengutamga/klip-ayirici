@@ -76,6 +76,27 @@ jobs:
           python tests/test_cekirdek.py dist\KlipAyirici\KlipAyirici.exe
           if ($LASTEXITCODE -ne 0) { exit 1 }
 
+      - name: Gerçek pencereyi aç, ekran görüntüsü al (İngilizce ve Türkçe)
+        shell: pwsh
+        run: |
+          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+          foreach ($d in 'en', 'tr') {
+            $env:KLIP_DIL = $d
+            $p = Start-Process dist\KlipAyirici\KlipAyirici.exe -PassThru
+            Start-Sleep -Seconds 8
+            if ($p.HasExited) { throw "Pencere açılışta kapandı (dil $d), çıkış kodu $($p.ExitCode)" }
+            $b = [System.Windows.Forms.SystemInformation]::VirtualScreen
+            $bmp = New-Object System.Drawing.Bitmap $b.Width, $b.Height
+            [System.Drawing.Graphics]::FromImage($bmp).CopyFromScreen($b.Location, [System.Drawing.Point]::Empty, $b.Size)
+            $bmp.Save("$PWD\pencere-$d.png")
+            Stop-Process -Id $p.Id -Force
+          }
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pencere-ekran-goruntuleri
+          path: pencere-*.png
+
       - name: Paketle
         shell: pwsh
         run: |
